@@ -1,0 +1,596 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy 19th Birthday Shreya 🌌</title>
+    <meta name="description" content="19 Years of Magic — A love letter for Shreya's 19th birthday." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Inter:wght@300;400;500&family=Dancing+Script:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        /* ═══════════════════════════════════════════
+           STICKER INTRO OVERLAY
+
+           #sticker-intro-wrap
+             └── 4 × .si-band  (each 300vh tall)
+                     These are normal-flow elements.
+                     Their total height = 1200vh, which
+                     pushes the main page content DOWN.
+                     The user scrolls through them first.
+
+           #sticker-overlay
+             Fixed panel, z-index:900.
+             Covers the full viewport.
+             Shows the sticker + caption for the
+             currently-active band.
+             Fades OUT once all 4 bands are done.
+
+           Main page content then begins at 1200vh
+           and flows normally below.
+        ═══════════════════════════════════════════ */
+
+        /* ── Scroll spacer bands ───────────────────── */
+        #sticker-intro-wrap {
+            position: relative;
+            z-index: 0;
+            /* under the fixed overlay */
+        }
+
+        .si-band {
+            position: relative;
+            height: 150vh;
+            /* shorter = faster scroll per sticker */
+        }
+
+        /* ── Fixed overlay — romantic animated bg ──────── */
+        #sticker-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            /* Deep romantic gradient — dark wine → plum → midnight rose */
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(180, 20, 70, .55) 0%, transparent 65%),
+                radial-gradient(ellipse at 0% 100%, rgba(120, 10, 80, .5) 0%, transparent 60%),
+                radial-gradient(ellipse at 100% 100%, rgba(80, 0, 60, .45) 0%, transparent 60%),
+                linear-gradient(160deg, #110008 0%, #1e0318 40%, #0e0015 70%, #060005 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Done / gone states */
+        #sticker-overlay.done {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .8s ease;
+        }
+
+        #sticker-overlay.gone {
+            display: none;
+        }
+
+        /* Vignette — dark edges pull focus to centre */
+        #sticker-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 50%,
+                    transparent 30%, rgba(0, 0, 0, .72) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Animated shimmer sweep across the bg */
+        @keyframes shimmerSweep {
+            0% {
+                transform: translateX(-120%) skewX(-18deg);
+            }
+
+            100% {
+                transform: translateX(220%) skewX(-18deg);
+            }
+        }
+
+        #si-shimmer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 35%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 160, 200, .055) 50%,
+                    transparent 100%);
+            animation: shimmerSweep 5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Big glowing orbs — romantic bokeh */
+        .si-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            animation: orbPulse 8s ease-in-out infinite alternate;
+        }
+
+        .si-orb-1 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(220, 40, 100, .38) 0%, transparent 70%);
+            top: -80px;
+            left: -60px;
+            animation-duration: 9s;
+        }
+
+        .si-orb-2 {
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(160, 20, 120, .35) 0%, transparent 70%);
+            bottom: -60px;
+            right: -50px;
+            animation-duration: 7s;
+            animation-delay: -3s;
+        }
+
+        .si-orb-3 {
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(240, 100, 160, .28) 0%, transparent 70%);
+            top: 40%;
+            left: 60%;
+            animation-duration: 11s;
+            animation-delay: -5s;
+        }
+
+        .si-orb-4 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(180, 80, 200, .22) 0%, transparent 70%);
+            bottom: 25%;
+            left: 10%;
+            animation-duration: 13s;
+            animation-delay: -7s;
+        }
+
+        @keyframes orbPulse {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: .8;
+            }
+
+            50% {
+                transform: translate(18px, 14px) scale(1.12);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-12px, 20px) scale(.95);
+                opacity: .75;
+            }
+        }
+
+        /* Floating hearts layer */
+        #si-hearts {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .si-heart {
+            position: absolute;
+            bottom: -10%;
+            font-size: 1rem;
+            opacity: 0;
+            animation: floatHeart linear infinite;
+            user-select: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.6);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: .9;
+            }
+
+            85% {
+                opacity: .55;
+            }
+
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Centre glow behind sticker */
+        #si-centreglow {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 80, 140, .22) 0%, transparent 65%);
+            filter: blur(55px);
+            animation: orbPulse 6s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ── Overlay caption ──────────────────────────── */
+        #si-caption {
+            position: absolute;
+            bottom: 14vh;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.4rem, 9vw, 4rem);
+            color: #ffc2d8;
+            text-shadow:
+                0 0 18px rgba(255, 100, 160, .7),
+                0 0 40px rgba(255, 80, 140, .35);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 10;
+            transition: opacity 0.4s ease;
+            letter-spacing: .05em;
+        }
+
+        /* Skip button */
+        #si-skip {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 107, 157, 0.25);
+            color: rgba(242, 167, 184, 0.65);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            pointer-events: all;
+            z-index: 20;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #si-skip:hover {
+            background: rgba(255, 107, 157, 0.15);
+            color: #f2a7b8;
+        }
+
+        /* ── Sticker images inside the overlay ─────────
+           All 4 sit in the fixed overlay.
+           Only the "active" one is visible (opacity).
+           GSAP animates the active one's xPercent.
+        ─────────────────────────────────────────────── */
+        .si-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: clamp(200px, 72vw, 400px);
+            max-width: 82vw;
+            height: auto;
+            display: block;
+            opacity: 0;
+            /* hidden by default */
+            pointer-events: none;
+            z-index: 5;
+            filter:
+                drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 24px rgba(242, 167, 184, 0.45)) drop-shadow(0 14px 44px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Bigger sizes for image 1 (me) and image 2 (her-motherfather-inlaw) */
+        #si-1 {
+            width: clamp(320px, 95vw, 600px) !important;
+            max-width: 90vw !important;
+        }
+
+        #si-2 {
+            width: clamp(382px, 110vw, 650px) !important;
+            max-width: 95vw !important;
+        }
+
+        /* Progress dots */
+        #si-dots {
+            position: absolute;
+            bottom: 6vh;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .si-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(242, 167, 184, 0.25);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .si-dot.active {
+            background: #f2a7b8;
+            transform: scale(1.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ STICKER INTRO OVERLAY (fixed panel) ════════ -->
+    <div id="sticker-overlay">
+
+        <!-- Romantic background layers -->
+        <div class="si-orb si-orb-1"></div>
+        <div class="si-orb si-orb-2"></div>
+        <div class="si-orb si-orb-3"></div>
+        <div class="si-orb si-orb-4"></div>
+        <div id="si-centreglow"></div>
+        <div id="si-shimmer"></div>
+        <div id="si-hearts"></div> <!-- floating hearts injected by JS -->
+
+        <!-- Progress dots -->
+        <div id="si-dots">
+            <div class="si-dot active" id="dot-0"></div>
+            <div class="si-dot" id="dot-1"></div>
+            <div class="si-dot" id="dot-2"></div>
+            <div class="si-dot" id="dot-3"></div>
+        </div>
+
+        <!-- Caption -->
+        <p id="si-caption">your love ✨</p>
+
+        <!-- Skip -->
+        <button id="si-skip" onclick="skipIntro()">skip ↓</button>
+
+        <!-- 4 sticker images — GSAP animates whichever is active -->
+        <!-- ORDER: me → her-motherfather-inlaw → her-mom-dad → hersister -->
+        <img class="si-img" id="si-1" src="love/unlimited-love/me.png" alt="Me" />
+        <img class="si-img" id="si-2" src="love/unlimited-love/her-motherfather-inlaw.png" alt="My Mom and Dad" />
+        <img class="si-img" id="si-3" src="love/unlimited-love/her-mom-dad.png" alt="Her Mom and Dad" />
+        <img class="si-img" id="si-4" src="love/unlimited-love/hersister.png" alt="Her Sister" />
+    </div>
+
+    <!-- ══ SCROLL SPACER — 4 × 300vh transparent bands ══
+         These live in normal page flow and push the main
+         content down. ScrollTrigger reads their position
+         to drive the sticker animations in the overlay.  -->
+    <!-- ORDER: me → her-motherfather-inlaw → her-mom-dad → hersister -->
+    <div id="sticker-intro-wrap">
+        <div class="si-band" id="sb-1"></div> <!-- me.png -->
+        <div class="si-band" id="sb-2"></div> <!-- her-motherfather-inlaw.png (bigger) -->
+        <div class="si-band" id="sb-3"></div> <!-- her-mom-dad.png -->
+        <div class="si-band" id="sb-4"></div> <!-- hersister.png -->
+    </div>
+    <!-- End of sticker intro — main page below -->
+
+    <!-- ── STARS ──────────────────────────────────── -->
+    <canvas id="starCanvas"></canvas>
+
+    <!-- ── SCROLL PROGRESS BAR ───────────────────── -->
+    <div id="progressBar"></div>
+
+    <!-- ── BACKGROUND MUSIC ──────────────────────── -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- ── FLOATING MUSIC PLAYER ─────────────────── -->
+    <div class="music-player" id="musicPlayer">
+        <div class="mp-top">
+            <div class="mp-art">🎵</div>
+            <div class="mp-meta">
+                <p class="music-title" id="musicTitle">Perfect</p>
+                <p class="music-artist">Ed Sheeran</p>
+            </div>
+            <button class="music-btn" id="musicBtn" aria-label="Play / Pause">
+                <span class="music-icon" id="musicIcon">▶</span>
+                <span class="music-ripple"></span>
+            </button>
+        </div>
+        <div class="music-bars" id="musicBars">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mp-seek-row">
+            <span class="mp-time" id="mpCurrentTime">0:20</span>
+            <div class="mp-slider-wrap">
+                <input type="range" id="mpSeek" class="mp-seek" min="0" max="100" value="0" step="0.1"
+                    aria-label="Seek" />
+                <div class="mp-seek-fill" id="mpSeekFill"></div>
+            </div>
+            <span class="mp-time" id="mpDuration">0:00</span>
+        </div>
+    </div>
+
+    <!-- ── HERO ──────────────────────────────────── -->
+    <section class="hero" id="hero">
+        <div class="hero-orb orb-a"></div>
+        <div class="hero-orb orb-b"></div>
+        <div class="hero-orb orb-c"></div>
+        <div class="hero-inner" id="heroInner">
+            <p class="eyebrow">March 01 · For You</p>
+            <h1 class="hero-title">
+                19 Years<br /><em>of Magic ✨</em>
+            </h1>
+            <p class="hero-sub">And I'm lucky to witness this chapter.</p>
+            <div class="hero-divider"></div>
+            <p class="hero-hint">
+                <span class="hint-arrow">↓</span>
+                Scroll to relive the memories
+            </p>
+        </div>
+    </section>
+
+    <!-- ── GALLERY ────────────────────────────────── -->
+    <section class="gallery-section" id="gallery">
+        <div class="gallery-heading">
+            <span class="g-label">19 Memories · 19 Years</span>
+            <h2>Every moment<br /><em>a universe of its own</em></h2>
+            <div class="masonry" id="masonryGrid"></div>
+    </section>
+
+    <!-- ── FINALE ────────────────────────────────── -->
+    <section class="finale" id="finale">
+        <div class="finale-orb orb-fa"></div>
+        <div class="finale-orb orb-fb"></div>
+        <div class="finale-inner" id="finaleInner">
+            <p class="finale-eyebrow">01 · 03 · 2007</p>
+            <h2 class="finale-title">
+                Happy 19th Birthday<br /><em>My Universe 🌌</em>
+            </h2>
+            <div class="finale-rule"></div>
+            <p class="finale-sub">You are my <a href="./love/index.html"
+                    style="text-decoration: none; color: inherit; cursor: default;">gravity</a>.</p>
+            <p class="finale-sig">Made with every piece of my heart — for you, always. ❤️</p>
+        </div>
+    </section>
+
+    <!-- ── MODAL ─────────────────────────────────── -->
+    <div id="modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+        <div class="modal-content">
+            <img id="modalImg" src="" alt="Memory" />
+            <p class="modal-caption" id="modalCaption"></p>
+        </div>
+    </div>
+
+    <!-- ── SCRIPTS ────────────────────────────────── -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        /* ════════════════════════════════════════════════
+           STICKER INTRO — Overlay animation driver
+        ════════════════════════════════════════════════ */
+        (function () {
+            if (typeof gsap === 'undefined') return;
+            gsap.registerPlugin(ScrollTrigger);
+
+            var overlay = document.getElementById('sticker-overlay');
+            var caption = document.getElementById('si-caption');
+
+            var STICKERS = [
+                /* ORDER: me → her-motherfather-inlaw → her-mom-dad → hersister */
+                { imgId: 'si-1', bandId: 'sb-1', ltr: true, label: 'your love ✨', dotId: 'dot-0' },
+                { imgId: 'si-2', bandId: 'sb-2', ltr: false, label: 'our family 🏠', dotId: 'dot-1' },
+                { imgId: 'si-3', bandId: 'sb-3', ltr: true, label: 'There blessings ', dotId: 'dot-2' },
+                { imgId: 'si-4', bandId: 'sb-4', ltr: false, label: 'her forever 💕', dotId: 'dot-3' },
+            ];
+
+            STICKERS.forEach(function (s, i) {
+                var img = document.getElementById(s.imgId);
+                var band = document.getElementById(s.bandId);
+                if (!img || !band) return;
+
+                /* Centre image via GSAP (owns transform fully) */
+                gsap.set(img, { xPercent: -50, yPercent: -50, opacity: 0 });
+
+                /* ScrollTrigger for this band */
+                ScrollTrigger.create({
+                    trigger: band,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    onEnter: function () { showIntro(); showSticker(i); },
+                    onEnterBack: function () { showIntro(); showSticker(i); },
+                    onLeave: function () { hideSticker(i); if (i === STICKERS.length - 1) { endIntro(); } },
+                    onLeaveBack: function () { hideSticker(i); if (i === 0) { endIntro(); } },
+                });
+
+                /* Parallax x movement */
+                gsap.fromTo(img,
+                    { xPercent: s.ltr ? -150 : 50, yPercent: -50 },
+                    {
+                        xPercent: s.ltr ? 50 : -150,
+                        yPercent: -50,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: band,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        }
+                    }
+                );
+            });
+
+            function showSticker(i) {
+                var img = document.getElementById(STICKERS[i].imgId);
+                if (img) gsap.to(img, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+                if (caption) caption.textContent = STICKERS[i].label;
+                STICKERS.forEach(function (s, j) {
+                    var d = document.getElementById(s.dotId);
+                    if (d) d.classList.toggle('active', j === i);
+                });
+            }
+
+            function hideSticker(i) {
+                var img = document.getElementById(STICKERS[i].imgId);
+                if (img) gsap.to(img, { opacity: 0, duration: 0.3, ease: 'power2.in' });
+            }
+
+            function endIntro() {
+                overlay.classList.add('done');
+                setTimeout(function () { overlay.classList.add('gone'); }, 900);
+            }
+
+            function showIntro() {
+                overlay.classList.remove('gone');
+                void overlay.offsetHeight;
+                overlay.classList.remove('done');
+            }
+
+            /* Show first sticker immediately on load */
+            showSticker(0);
+
+            /* ── Spawn floating hearts in the romantic bg ── */
+            (function spawnHearts() {
+                var wrap = document.getElementById('si-hearts');
+                if (!wrap) return;
+                var syms = ['❤️', '💕', '✨', '🌹', '💗', '💖', '🌸', '💫', '♥'];
+                for (var i = 0; i < 28; i++) {
+                    var h = document.createElement('span');
+                    h.className = 'si-heart';
+                    h.textContent = syms[i % syms.length];
+                    var size = (Math.random() * 18 + 8);
+                    var dur = (Math.random() * 10 + 8);
+                    var delay = (Math.random() * 12);
+                    h.style.left = (Math.random() * 100) + '%';
+                    h.style.fontSize = size + 'px';
+                    h.style.animationDuration = dur + 's';
+                    h.style.animationDelay = '-' + delay + 's';
+                    wrap.appendChild(h);
+                }
+            }());
+
+            /* Skip button */
+            window.skipIntro = function () {
+                var lastBand = document.getElementById('sb-4');
+                if (lastBand) {
+                    window.scrollTo({ top: lastBand.offsetTop + lastBand.offsetHeight, behavior: 'smooth' });
+                }
+                setTimeout(endIntro, 400);
+            };
+        }());
+    </script>
+
+</body>
+
+</html>

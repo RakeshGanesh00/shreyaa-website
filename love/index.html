@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shreya — 19 ❤️</title>
+    <meta name="description" content="A love letter in digital form. Happy 19th Birthday, Shreya." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@400;600&family=Inter:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Scroll progress -->
+    <div id="progressBar"></div>
+
+    <!-- Audio -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- ══════════════════════════════════════════
+       FLOATING MUSIC PLAYER
+  ══════════════════════════════════════════ -->
+    <div class="music-player" id="musicPlayer">
+        <div class="mp-top">
+            <div class="mp-art">🎵</div>
+            <div class="mp-meta">
+                <p class="music-title" id="musicTitle">Rakhun Chupa Ke</p>
+                <p class="music-artist">O Laila</p>
+            </div>
+            <button class="music-btn" id="musicBtn" aria-label="Play / Pause">
+                <span id="musicIcon">▶</span>
+                <span class="music-ripple"></span>
+            </button>
+        </div>
+        <div class="music-bars" id="musicBars">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mp-seek-row">
+            <span class="mp-time" id="mpCurrentTime">0:00</span>
+            <div class="mp-slider-wrap">
+                <input type="range" id="mpSeek" class="mp-seek" min="0" max="100" value="0" step="0.1"
+                    aria-label="Seek" />
+                <div class="mp-seek-fill" id="mpSeekFill"></div>
+            </div>
+            <span class="mp-time" id="mpDuration">0:00</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+       1. HERO
+  ══════════════════════════════════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-glow glow-a"></div>
+        <div class="hero-glow glow-b"></div>
+        <div class="hero-inner" id="heroInner">
+            <p class="hero-date" id="hDate">01 · 03 · 2007</p>
+            <h1 class="hero-title" id="hTitle">
+                <span class="ht-line1">19 Years of Her Magic</span>
+                <em class="ht-line2">✨</em>
+            </h1>
+            <p class="hero-sub" id="hSub">"And I get to love her in this chapter."</p>
+            <div class="hero-divider" id="hDiv"></div>
+            <p class="hero-hint" id="hHint">
+                <span class="hint-icon">↓</span>
+                scroll to relive
+            </p>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+       1.5  TEASE / REVEAL GATE
+  ══════════════════════════════════════════ -->
+    <section class="tease-gate" id="teaseGate">
+        <div class="tease-glow tg-a"></div>
+        <div class="tease-glow tg-b"></div>
+        <div class="tease-inner">
+            <p class="tease-line">There are moments only we know…</p>
+            <button class="reveal-btn" id="revealBtn" aria-label="Open Our Memories">
+                <span class="reveal-btn-icon">💌</span>
+                <span class="reveal-btn-text">Open Our Memories</span>
+                <span class="reveal-btn-glow"></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+       2. MEMORY JOURNEY + FINALE  (hidden until reveal)
+  ══════════════════════════════════════════ -->
+    <div id="loveReveal" class="love-reveal-wrap">
+
+        <!-- ── JOURNEY ── -->
+        <section class="journey" id="journey">
+
+            <!-- Emotional text overlays injected between memories -->
+            <div class="journey-intro">
+                <p class="journey-eyebrow">Our story</p>
+                <h2 class="journey-heading">19 Memories<br /><em>one beautiful soul</em></h2>
+            </div>
+
+            <!-- Memory items — populated by JS -->
+            <div id="memoryTrack"></div>
+
+        </section>
+
+
+        <!-- ── OUR STORY TIMELINE (hidden until Open Memories clicked) ── -->
+        <section class="timeline-section hl-timeline-hidden" id="ourStory">
+            <div class="tl-heading">
+                <p class="tl-eyebrow">🌸 Our Story</p>
+                <h2 class="tl-title">Moments that <em>changed everything</em></h2>
+                <div class="tl-rule"></div>
+            </div>
+
+            <div class="tl-track">
+
+                <div class="tl-item" data-side="left">
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">🔥</span>
+                        <p class="tl-card-date">13 January 2005</p>
+                        <p class="tl-card-text">The day someone lucky enough to love her was born.</p>
+                    </div>
+                    <div class="tl-dot"></div>
+                </div>
+
+                <div class="tl-item" data-side="right">
+                    <div class="tl-dot"></div>
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">💙</span>
+                        <p class="tl-card-date">1 March 2007</p>
+                        <p class="tl-card-text">The world received its most beautiful soul.</p>
+                    </div>
+                </div>
+
+                <div class="tl-item" data-side="left">
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">💞</span>
+                        <p class="tl-card-date">7 April 2024</p>
+                        <p class="tl-card-text">The day our journey truly began.</p>
+                    </div>
+                    <div class="tl-dot"></div>
+                </div>
+
+                <div class="tl-item" data-side="right">
+                    <div class="tl-dot"></div>
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">💌</span>
+                        <p class="tl-card-date">11 May 2024</p>
+                        <p class="tl-card-text">The first time our worlds met.</p>
+                    </div>
+                </div>
+
+                <div class="tl-item" data-side="left">
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">🍔</span>
+                        <p class="tl-card-date">30 October 2025</p>
+                        <p class="tl-card-text">Our first Burger King date. A simple moment, but it felt like the world
+                            disappeared around us. The day I got to feed you with my own hands while you sat close to
+                            me…</p>
+                    </div>
+                    <div class="tl-dot"></div>
+                </div>
+
+                <div class="tl-item" data-side="right">
+                    <div class="tl-dot"></div>
+                    <div class="tl-card">
+                        <span class="tl-card-emoji">🛍️</span>
+                        <p class="tl-card-date">4 November 2025</p>
+                        <p class="tl-card-text">The day we went shopping together, laughing over little things, and
+                            later spent the longest stretch of time side by side — the most uninterrupted hours we've
+                            ever shared. That day didn't just pass… it stayed with me.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ── FINAL LOVE LETTER ── -->
+        <section class="finale" id="finale">
+            <div class="finale-glow glow-fa"></div>
+            <div class="finale-glow glow-fb"></div>
+
+            <!-- Falling petals container -->
+            <div id="petals"></div>
+
+            <div class="finale-inner" id="finaleInner">
+                <p class="finale-eyebrow" id="fEye">01 · 03 · 2007</p>
+                <div class="finale-heart" id="fHeart">❤️</div>
+                <h2 class="finale-title" id="fTitle">
+                    Happy 19th Birthday,<br /><em>Shreya</em>
+                </h2>
+                <div class="finale-rule" id="fRule"></div>
+                <p class="finale-verse" id="fV1">"If I had to choose again…"</p>
+                <p class="finale-verse accent" id="fV2">"I would still choose you."</p>
+                <p class="finale-sig" id="fSig">Made with every piece of my heart — for you, always. ❤️</p>
+            </div>
+        </section>
+
+    </div><!-- /loveReveal -->
+
+    <!-- ══════════════════════════════════════════
+       FULLSCREEN MODAL
+  ══════════════════════════════════════════ -->
+    <div id="modal" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+        <div class="modal-content">
+            <img id="modalImg" src="" alt="Memory" />
+            <video id="modalVideo" playsinline controls></video>
+            <p class="modal-caption" id="modalCaption"></p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

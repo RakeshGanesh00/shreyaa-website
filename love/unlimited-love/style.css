@@ -1,0 +1,330 @@
+/* ================================
+   RESET
+================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ================================
+   ROOT — no overflow-x on html/body
+   (overflow-x:hidden on ancestors
+    breaks position:sticky in Chrome)
+================================ */
+html {
+    font-size: 16px;
+    /* NO overflow-x here */
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(160deg, #fce4f0 0%, #ede0f7 55%, #ddd0f0 100%);
+    background-attachment: fixed;
+    color: #2a0c1e;
+    -webkit-font-smoothing: antialiased;
+    /* NO overflow-x:hidden here — it breaks sticky */
+}
+
+/* Clip wrapper around sticker bands prevents
+   horizontal scrollbar when stickers are off-screen.
+   overflow:clip does NOT create a scroll container
+   (unlike overflow:hidden) so sticky still works. */
+.band {
+    overflow-x: clip;
+}
+
+/* ================================
+   PROGRESS BAR
+================================ */
+#progressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #d94f7a, #c4a8e6, #f8a4c8);
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(217, 79, 122, .5);
+}
+
+/* ================================
+   HERO
+================================ */
+.hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+    background: linear-gradient(160deg, #fce4f0, #ede0f7);
+}
+
+.hero-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2.8rem, 10vw, 6rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: #2a0c1e;
+}
+
+.hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, #d94f7a, #c4a8e6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-sub {
+    margin-top: 20px;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: rgba(42, 12, 30, .6);
+}
+
+/* ================================
+   SCROLL BAND STRUCTURE
+
+   .band   → 250vh tall scroll area
+             overflow-x:clip to hide
+             off-screen sticker edges
+             position:relative for .stage
+
+   .stage  → position:relative, full height
+             so .sticker (position:absolute)
+             is anchored to it correctly
+
+   .sticker → position:absolute, centred
+              by default via top/left/transform
+              GSAP overrides transform for animation
+================================ */
+.band {
+    position: relative;
+    height: 250vh;
+    /* overflow-x:clip set above */
+}
+
+/* Each band gets its own bg colour */
+#band-1 {
+    background: linear-gradient(155deg, #fce4f0, #ede0f7);
+}
+
+#band-2 {
+    background: linear-gradient(155deg, #ede0f7, #ddd0f0);
+}
+
+#band-3 {
+    background: linear-gradient(155deg, #e8d5f5, #fce4f0);
+}
+
+#band-4 {
+    background: linear-gradient(155deg, #ddd0f0, #ede0f7);
+}
+
+/* Stage = sticky viewport-height panel */
+.stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    /* CRITICAL: position:relative makes .sticker's
+     absolute positioning anchored HERE, not to <body> */
+    /* sticky already acts as a containing block,
+     but we add an inner wrapper for certainty ↓ */
+}
+
+/* ================================
+   STICKER — THE KEY ELEMENT
+
+   RULES (per debug checklist):
+   ✅ position: absolute
+   ✅ Parent (.stage) is position:sticky
+      which establishes a containing block
+   ✅ top: 50%, left: 50% to anchor to centre
+   ✅ Default transform: translate(-50%,-50%)
+      so image is CENTRED and VISIBLE by default
+      even before GSAP loads
+   ✅ width: clamp for mobile safety (max 80vw)
+   ✅ z-index: 10 — well above backgrounds
+   ✅ No opacity:0
+   ✅ No display:none
+   ✅ No parent overflow:hidden cutting it off
+================================ */
+.sticker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* Default centred — visible even without JS */
+    transform: translate(-50%, -50%);
+    /* GSAP replaces this transform on init */
+
+    width: clamp(160px, 80vw, 360px);
+    max-width: 80vw;
+    height: auto;
+    display: block;
+    /* never hidden */
+    opacity: 1;
+    /* never invisible */
+    z-index: 10;
+    pointer-events: none;
+    user-select: none;
+
+    /* Soft glow on PNG transparent bg */
+    filter:
+        drop-shadow(0 0 4px rgba(255, 255, 255, 1)) drop-shadow(0 12px 36px rgba(217, 79, 122, .28)) drop-shadow(0 4px 12px rgba(0, 0, 0, .14));
+}
+
+/* ================================
+   CAPTIONS
+================================ */
+.caption {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 88%;
+    max-width: 360px;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1rem, 3.2vw, 1.4rem);
+    color: rgba(42, 12, 30, .65);
+    text-shadow: 0 2px 12px rgba(255, 255, 255, .9);
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+
+.caption.top {
+    top: 8%;
+}
+
+.caption.bot {
+    bottom: 8%;
+}
+
+.caption.show {
+    opacity: 1;
+}
+
+/* ================================
+   FINALE
+================================ */
+.finale {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(160deg, #1a0a1e, #2a0c28);
+}
+
+.finale-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 60px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+.fin-date {
+    font-size: .66rem;
+    letter-spacing: .5em;
+    text-transform: uppercase;
+    color: #f8a4c8;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.fin-heart {
+    font-size: 3rem;
+    filter: drop-shadow(0 0 24px rgba(240, 100, 150, .7));
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .8s ease .2s, transform .8s ease .2s;
+}
+
+.fin-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 7vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: #fff5f8;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .9s ease .4s, transform .9s ease .4s;
+}
+
+.fin-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, #ffc6dc, #dcc8f5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.fin-verse {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.1rem, 3.5vw, 1.7rem);
+    color: rgba(255, 210, 230, .7);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .8s ease .6s, transform .8s ease .6s;
+}
+
+.finale.visible .fin-date,
+.finale.visible .fin-heart,
+.finale.visible .fin-title,
+.finale.visible .fin-verse {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Petals */
+#petals {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.petal {
+    position: absolute;
+    top: -5%;
+    font-size: 1rem;
+    opacity: 0;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-5vh) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: .9;
+    }
+
+    90% {
+        opacity: .6;
+    }
+
+    100% {
+        transform: translateY(108vh) rotate(540deg);
+        opacity: 0;
+    }
+}
